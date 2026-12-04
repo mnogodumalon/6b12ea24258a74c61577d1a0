@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "zeltlager-anmeldung",
+      "component": "designed/ZeltlagerAnmeldung",
+      "title": "Zeltlager anmeldung",
+      "endpoints": [
+        {
+          "entity": "zeltgruppen",
+          "op": "list",
+          "fields": [
+            "gruppenname",
+            "beschreibung"
+          ]
+        },
+        {
+          "entity": "anmeldungen",
+          "op": "create",
+          "fields": [
+            "vorname",
+            "nachname",
+            "strasse",
+            "hausnummer",
+            "postleitzahl",
+            "ort",
+            "telefon",
+            "email",
+            "verbindlich_bestaetigt"
+          ],
+          "main": true,
+          "typed": [
+            "vorname",
+            "strasse",
+            "hausnummer",
+            "postleitzahl",
+            "ort",
+            "telefon",
+            "email",
+            "verbindlich_bestaetigt"
+          ]
+        },
+        {
+          "entity": "kinder",
+          "op": "create",
+          "fields": [
+            "anmeldung",
+            "kind_vorname",
+            "kind_nachname",
+            "geburtsdatum",
+            "tshirt_groesse",
+            "schwimmer",
+            "allergien_medikamente",
+            "wunschgruppe",
+            "notfall_vorname",
+            "notfall_nachname",
+            "notfall_telefon",
+            "notfall_beziehung"
+          ],
+          "typed": [
+            "kind_vorname",
+            "geburtsdatum",
+            "tshirt_groesse",
+            "schwimmer",
+            "allergien_medikamente",
+            "notfall_vorname",
+            "notfall_nachname",
+            "notfall_telefon",
+            "notfall_beziehung"
+          ]
+        }
+      ]
+    }
+  ]
+}
