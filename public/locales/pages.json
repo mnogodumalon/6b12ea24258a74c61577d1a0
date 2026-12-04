@@ -1,0 +1,24 @@
+{
+  "pages": {
+    "en": {
+      "Allergien / Medikamente": "Allergies / medication",
+      "Angemeldet sind {0} — keine Allergien gemeldet.": "{0} registered — no allergies reported.",
+      "Angemeldete Kinder": "Registered children",
+      "Bei {0} sind Allergien oder Medikamente hinterlegt.": "{0} have allergies or medication on file.",
+      "Größe": "Size",
+      "Keine Kinder für diese Auswahl.": "No children for this selection.",
+      "Kind erfassen": "Add child",
+      "Kinder anmelden": "Register children",
+      "Kinder je Wunschgruppe": "Children per preferred group",
+      "Link zur Anmeldung": "Registration link",
+      "Nichtschwimmer": "Non-swimmer",
+      "Noch keine Anmeldung eingegangen — teile den Link zur Anmeldeseite mit den Eltern.": "No registrations received yet — share the registration page link with the parents.",
+      "Notfall": "Emergency",
+      "Ohne Wunschgruppe": "No preferred group",
+      "QR-Code zur Anmeldung": "Registration QR code",
+      "T-Shirts zum Bestellen": "T-shirts to order",
+      "Wunschgruppe": "Preferred group"
+    }
+  },
+  "v": 1
+}

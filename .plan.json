@@ -1,0 +1,359 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Eltern melden ihre Kinder über eine öffentliche Seite ohne Login für das Zeltlager an, oft mehrere Geschwister auf einmal. Sie geben Name, Anschrift, Telefon und E-Mail der Erziehungsberechtigten an, dazu pro Kind Name, Geburtsdatum, T-Shirt-Größe, Schwimmer, Allergien und Medikamente, Wunschgruppe sowie einen Notfallkontakt, der nicht die Eltern sind. Alles wird in einem Durchgang abgeschickt, vorher gibt es eine Zusammenfassung zum Prüfen, weil die Anmeldung verbindlich ist. Das Team sieht alle Anmeldungen, Kinder und Zeltgruppen im Überblick.",
+    "outside_users": [
+      {
+        "who": "Eltern / Erziehungsberechtigte",
+        "does": "melden ihre Kinder online an, prüfen die Zusammenfassung und senden verbindlich ab"
+      }
+    ],
+    "roles": [
+      "Eltern (Erziehungsberechtigte)",
+      "Lagerleitung"
+    ],
+    "main_tasks": [
+      "Eltern melden ein oder mehrere Kinder in einem Durchgang an",
+      "Zusammenfassung vor dem verbindlichen Absenden prüfen",
+      "Anmeldungen und Kinder je Zeltgruppe auswerten",
+      "Allergien und Notfallkontakte einsehen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Lagerleitung",
+        "role": "datenverarbeitung",
+        "apps": [
+          "anmeldungen",
+          "kinder",
+          "zeltgruppen"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "kinder-anmelden",
+      "label": {
+        "de": "Kinder anmelden",
+        "en": "Register children"
+      },
+      "description": "Eltern erfassen ihre Angaben und die eines oder mehrerer Kinder samt Notfallkontakt in einem Durchgang, prüfen die Zusammenfassung und melden verbindlich an.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "anmeldungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "vorname": "user",
+            "nachname": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "postleitzahl": "user",
+            "ort": "user",
+            "telefon": "user",
+            "email": "user",
+            "verbindlich_bestaetigt": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "kinder",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "anmeldung": "picked",
+            "kind_vorname": "user",
+            "kind_nachname": "user",
+            "geburtsdatum": "user",
+            "tshirt_groesse": "user",
+            "schwimmer": "user",
+            "allergien_medikamente": "user",
+            "wunschgruppe": "picked",
+            "notfall_vorname": "user",
+            "notfall_nachname": "user",
+            "notfall_telefon": "user",
+            "notfall_beziehung": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `kinder-anmelden` — Kinder anmelden\nEltern erfassen ihre Angaben und die eines oder mehrerer Kinder samt Notfallkontakt in einem Durchgang, prüfen die Zusammenfassung und melden verbindlich an.\n\n## Your hook — import it, never rebuild what it owns\n`import { useKinderAnmeldenFlow } from '@/lib/journey/flows/KinderAnmelden';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: anmeldung, wunschgruppe), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Angaben der Erziehungsberechtigten erfassen: Name, Anschrift, Telefon, E-Mail\n2. Mehrere Kinder erfassen: Name, Geburtsdatum, T-Shirt-Größe, Schwimmer, Allergien und Medikamente, Wunschgruppe\n3. Pro Kind einen Notfallkontakt angeben: Name, Telefon, Beziehung zum Kind\n4. Zusammenfassung prüfen und verbindlich bestätigen\n5. Alles in einem Durchgang absenden\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `anmeldungen`:\n    - `vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `strasse`: the user enters it (bind it through the layer: form.field/…)\n    - `hausnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `postleitzahl`: the user enters it (bind it through the layer: form.field/…)\n    - `ort`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `verbindlich_bestaetigt`: the user enters it (bind it through the layer: form.field/…)\n- creates `kinder` — SEVERAL per run: `flow.lists.kinder` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.kinder}>` on their own step; the plan creates one record per entry:\n    - `anmeldung`: from the record the user picks in this flow\n    - `kind_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `kind_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `geburtsdatum`: the user enters it (bind it through the layer: form.field/…)\n    - `tshirt_groesse`: the user enters it (bind it through the layer: form.field/…)\n    - `schwimmer`: the user enters it (bind it through the layer: form.field/…)\n    - `allergien_medikamente`: the user enters it (bind it through the layer: form.field/…)\n    - `wunschgruppe`: from the record the user picks in this flow\n    - `notfall_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `notfall_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `notfall_telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `notfall_beziehung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `zeltgruppen` columns gruppenname, beschreibung\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- required_context (field=`kinder.anmeldung`) — message: „Ein Kind kann nur zusammen mit den Angaben der Erziehungsberechtigten angemeldet werden.“\n\n## Success page\n- shows: `anmeldungen.nachname`, `kinder.kind_vorname`, `kinder.wunschgruppe`\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "zeltlager-anmeldung",
+      "purpose": "Eltern melden ohne Login ein oder mehrere Kinder in einem Durchgang an: zuerst Angaben der Erziehungsberechtigten, dann je Kind Name, Geburtsdatum, T-Shirt-Größe, Schwimmer, Allergien und Medikamente, Wunschgruppe aus den vorher angelegten Zeltgruppen sowie ein Notfallkontakt. Vor dem Absenden zeigt die Seite eine Zusammenfassung zum Prüfen, die Anmeldung ist verbindlich.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "zeltgruppen",
+          "columns": [
+            "gruppenname",
+            "beschreibung"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "anmeldungen",
+          "fields": {
+            "vorname": "user",
+            "nachname": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "postleitzahl": "user",
+            "ort": "user",
+            "telefon": "user",
+            "email": "user",
+            "verbindlich_bestaetigt": "user"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        },
+        {
+          "entity": "kinder",
+          "fields": {
+            "anmeldung": "picked",
+            "kind_vorname": "user",
+            "kind_nachname": "user",
+            "geburtsdatum": "user",
+            "tshirt_groesse": "user",
+            "schwimmer": "user",
+            "allergien_medikamente": "user",
+            "wunschgruppe": "picked",
+            "notfall_vorname": "user",
+            "notfall_nachname": "user",
+            "notfall_telefon": "user",
+            "notfall_beziehung": "user"
+          },
+          "fixed": {},
+          "multiple": true,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "anmeldungen",
+        "fields": [
+          {
+            "key": "vorname",
+            "required": true
+          },
+          {
+            "key": "nachname",
+            "required": true
+          },
+          {
+            "key": "strasse",
+            "required": true
+          },
+          {
+            "key": "hausnummer",
+            "required": true
+          },
+          {
+            "key": "postleitzahl",
+            "required": true
+          },
+          {
+            "key": "ort",
+            "required": true
+          },
+          {
+            "key": "telefon",
+            "required": true
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "verbindlich_bestaetigt",
+            "required": true
+          }
+        ],
+        "linkRef": null,
+        "shownRef": null,
+        "subject": null,
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "zeltgruppen": [
+            "gruppenname"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": {
+          "entity": "kinder",
+          "fields": [
+            {
+              "key": "kind_vorname",
+              "required": true
+            },
+            {
+              "key": "kind_nachname",
+              "required": true
+            },
+            {
+              "key": "geburtsdatum",
+              "required": true
+            },
+            {
+              "key": "tshirt_groesse",
+              "required": true
+            },
+            {
+              "key": "schwimmer",
+              "required": false
+            },
+            {
+              "key": "allergien_medikamente",
+              "required": false
+            },
+            {
+              "key": "wunschgruppe",
+              "required": true,
+              "pick": {
+                "entity": "zeltgruppen",
+                "title": "gruppenname"
+              }
+            },
+            {
+              "key": "notfall_vorname",
+              "required": true
+            },
+            {
+              "key": "notfall_nachname",
+              "required": true
+            },
+            {
+              "key": "notfall_telefon",
+              "required": true
+            },
+            {
+              "key": "notfall_beziehung",
+              "required": true
+            }
+          ],
+          "systemFields": [],
+          "deviceFields": [],
+          "keyField": null,
+          "ref": "anmeldung"
+        },
+        "previews": [],
+        "overview": null,
+        "choices": [
+          {
+            "id": "cap:children",
+            "on": {
+              "part": "children",
+              "field": null
+            },
+            "source": {
+              "kind": "keys",
+              "fields": []
+            },
+            "taken": null,
+            "max": {
+              "each": null,
+              "stock": null,
+              "perSend": 5
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `zeltlager-anmeldung`\nEltern melden ohne Login ein oder mehrere Kinder in einem Durchgang an: zuerst Angaben der Erziehungsberechtigten, dann je Kind Name, Geburtsdatum, T-Shirt-Größe, Schwimmer, Allergien und Medikamente, Wunschgruppe aus den vorher angelegten Zeltgruppen sowie ein Notfallkontakt. Vor dem Absenden zeigt die Seite eine Zusammenfassung zum Prüfen, die Anmeldung ist verbindlich.\n\n## Your hook — import it, never rebuild what it owns\n`import { useZeltlagerAnmeldungPage } from '@/lib/journey/pages/ZeltlagerAnmeldung';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useZeltlagerAnmeldungPage();` — `page.state`: loading · unavailable · missing-link · open · sent\n- `anmeldungen` — `page.forms.anmeldungen`: `<Bound form={…} name=\"…\" />` for `vorname`, `nachname`, `strasse`, `hausnummer`, `postleitzahl`, `ort`, `telefon`, `email`, `verbindlich_bestaetigt`\n- `kinder` — `page.items.form` (several per send: `page.items.add()`, `page.items.entries`, `page.items.remove(id)`): `<Bound form={…} name=\"…\" />` for `kind_vorname`, `kind_nachname`, `geburtsdatum`, `tshirt_groesse`, `schwimmer`, `allergien_medikamente`, `notfall_vorname`, `notfall_nachname`, `notfall_telefon`, `notfall_beziehung`\n  - `wunschgruppe`: a choice of `zeltgruppen` — `<ChoiceGroup {...page.pick('kinder', 'wunschgruppe')!} />`\n- shows `zeltgruppen` (`page.lists.zeltgruppen.records`, columns `gruppenname`, `beschreibung`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    }
+  ],
+  "tools": [],
+  "covered_by_platform": [
+    {
+      "wish": "Liste aller Anmeldungen und Kinder durchsuchen und sortieren",
+      "feature": "search_filter"
+    },
+    {
+      "wish": "Teilnehmerliste als Tabelle weitergeben",
+      "feature": "csv_json_export"
+    },
+    {
+      "wish": "Wie viele Kinder wünschen sich welche Zeltgruppe",
+      "feature": "distribution_view"
+    },
+    {
+      "wish": "Gruppen Füchse, Eulen, Biber, Dachse vorher anlegen",
+      "feature": "record_form"
+    }
+  ],
+  "ownership": {
+    "anmeldungen": {
+      "vorname": "intent:kinder-anmelden",
+      "nachname": "intent:kinder-anmelden",
+      "strasse": "intent:kinder-anmelden",
+      "hausnummer": "intent:kinder-anmelden",
+      "postleitzahl": "intent:kinder-anmelden",
+      "ort": "intent:kinder-anmelden",
+      "telefon": "intent:kinder-anmelden",
+      "email": "intent:kinder-anmelden",
+      "verbindlich_bestaetigt": "intent:kinder-anmelden"
+    },
+    "kinder": {
+      "anmeldung": "intent:kinder-anmelden",
+      "kind_vorname": "intent:kinder-anmelden",
+      "kind_nachname": "intent:kinder-anmelden",
+      "geburtsdatum": "intent:kinder-anmelden",
+      "tshirt_groesse": "intent:kinder-anmelden",
+      "schwimmer": "intent:kinder-anmelden",
+      "allergien_medikamente": "intent:kinder-anmelden",
+      "wunschgruppe": "intent:kinder-anmelden",
+      "notfall_vorname": "intent:kinder-anmelden",
+      "notfall_nachname": "intent:kinder-anmelden",
+      "notfall_telefon": "intent:kinder-anmelden",
+      "notfall_beziehung": "intent:kinder-anmelden"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Anzahl der Anmeldungen und angemeldeten Kinder",
+      "Kinder je Wunschgruppe",
+      "Kinder mit Allergien oder Medikamenten",
+      "Kinder, die keine Schwimmer sind",
+      "T-Shirt-Größen zum Bestellen"
+    ],
+    "hints": [
+      "Zeltgruppen werden vorab vom Team angelegt",
+      "Notfallkontakt je Kind gut sichtbar halten"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}
